@@ -11,20 +11,19 @@ import jakarta.validation.Valid;
 import com.sgp.restapi.dto.UsuarioRequestDTO;
 import com.sgp.restapi.dto.UsuarioResponseDTO;
 
-
 @RestController
 @RequestMapping("/api/usuarios")
 public class UsuarioController {
-    
+
     private UsuarioResponseDTO convertToDTO(Usuario usuario) {
         return new UsuarioResponseDTO(
-            usuario.getId(),
-            usuario.getNome(),
-            usuario.getEmail(),
-            usuario.getDataNascimento(),
-            usuario.getStatus()
-        );
+                usuario.getId(),
+                usuario.getNome(),
+                usuario.getEmail(),
+                usuario.getDataNascimento(),
+                usuario.getStatus());
     }
+
     private final UsuarioService usuarioService;
 
     public UsuarioController(UsuarioService usuarioService) {
@@ -37,6 +36,8 @@ public class UsuarioController {
         usuario.setEmail(dados.getEmail());
         usuario.setSenha(dados.getSenha());
         usuario.setDataNascimento(dados.getDataNascimento());
+        usuario.setStatus(dados.getStatus());
+
         return usuario;
     }
 
@@ -53,9 +54,9 @@ public class UsuarioController {
     @GetMapping
     public List<UsuarioResponseDTO> listarTodos() {
         return usuarioService.listarTodos()
-        .stream()
-        .map(this::convertToDTO)
-        .toList();
+                .stream()
+                .map(this::convertToDTO)
+                .toList();
     }
 
     // Buscar usuário por ID
@@ -72,7 +73,7 @@ public class UsuarioController {
     public ResponseEntity<UsuarioResponseDTO> atualizar(
             @PathVariable Long id,
             @Valid @RequestBody UsuarioRequestDTO dados) {
-            
+
         Usuario usuario = convertParaUsuario(dados);
 
         Usuario atualizado = usuarioService.atualizar(id, usuario);
@@ -87,7 +88,7 @@ public class UsuarioController {
     // Excluir usuário
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> excluir(@PathVariable Long id) {
-        boolean excluido  = usuarioService.excluir(id);
+        boolean excluido = usuarioService.excluir(id);
         if (excluido) {
             return ResponseEntity.noContent().build();
         } else {

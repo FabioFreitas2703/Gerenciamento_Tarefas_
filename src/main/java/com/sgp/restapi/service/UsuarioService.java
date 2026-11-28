@@ -4,18 +4,18 @@ import java.util.List;
 import java.util.Optional;
 import org.springframework.stereotype.Service;
 import com.sgp.restapi.model.Usuario;
-import com.sgp.restapi.repository.UsuarioRepository; 
-import org.springframework.security.crypto.password.PasswordEncoder;  
+import com.sgp.restapi.repository.UsuarioRepository;
+import org.springframework.security.crypto.password.PasswordEncoder;
 
 @Service
 public class UsuarioService {
-    
+
     private final UsuarioRepository usuarioRepository;
 
     private final PasswordEncoder passwordEncoder;
 
-    public UsuarioService(UsuarioRepository usuarioRepository, 
-        PasswordEncoder passwordEncoder) {
+    public UsuarioService(UsuarioRepository usuarioRepository,
+            PasswordEncoder passwordEncoder) {
         this.usuarioRepository = usuarioRepository;
         this.passwordEncoder = passwordEncoder;
 
@@ -50,23 +50,21 @@ public class UsuarioService {
         return usuarioRepository.findById(id)
                 .map(usuario -> {
 
-                    if(!usuario.getEmail().equals(dados.getEmail()) 
-                        && usuarioRepository.existsByEmail(dados.getEmail())) {
+                    if (!usuario.getEmail().equals(dados.getEmail())
+                            && usuarioRepository.existsByEmail(dados.getEmail())) {
                         throw new EmailJaCadastradoException("Email já cadastrado");
                     }
-                    
+
                     usuario.setNome(dados.getNome());
                     usuario.setEmail(dados.getEmail());
 
-                
-                    
-                    if(dados.getSenha() != null && !dados.getSenha().isBlank()) {
+                    if (dados.getSenha() != null && !dados.getSenha().isBlank()) {
                         usuario.setSenha(passwordEncoder.encode(dados.getSenha()));
                     }
- 
-                    
+
                     usuario.setDataNascimento(dados.getDataNascimento());
-                
+                    usuario.setStatus(dados.getStatus());
+
                     return usuarioRepository.save(usuario);
                 })
                 .orElse(null);

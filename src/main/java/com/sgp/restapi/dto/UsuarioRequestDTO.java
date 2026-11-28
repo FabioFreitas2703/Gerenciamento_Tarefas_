@@ -7,7 +7,8 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.PastOrPresent;
 import jakarta.validation.constraints.Size;
 import com.fasterxml.jackson.annotation.JsonFormat;
-
+import com.sgp.restapi.enums.EnumStatusUsuario;
+import jakarta.validation.constraints.Pattern;
 
 public class UsuarioRequestDTO {
     @NotBlank(message = "O nome é obrigatório")
@@ -19,13 +20,13 @@ public class UsuarioRequestDTO {
     @Size(max = 150, message = "O email deve ter no máximo 150 caracteres")
     private String email;
 
-    @NotBlank(message = "A senha é obrigatória")
-    @Size(min = 6, message = "A senha deve ter no mínimo 6 caracteres")
+    @Pattern(regexp = "^$|^.{6,}$", message = "A senha deve ter no mínimo 6 caracteres")
     private String senha;
 
     @PastOrPresent(message = "A data de nascimento não pode ser futura")
     @JsonFormat(pattern = "dd/MM/yyyy")
     private LocalDate dataNascimento;
+    private EnumStatusUsuario status = EnumStatusUsuario.ATIVO;
 
     public UsuarioRequestDTO() {
     }
@@ -67,5 +68,13 @@ public class UsuarioRequestDTO {
 
     public void setDataNascimento(LocalDate dataNascimento) {
         this.dataNascimento = dataNascimento;
+    }
+
+    public EnumStatusUsuario getStatus() {
+        return status;
+    }
+
+    public void setStatus(EnumStatusUsuario status) {
+        this.status = status;
     }
 }

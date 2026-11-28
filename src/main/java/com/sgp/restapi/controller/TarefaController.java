@@ -1,3 +1,4 @@
+
 package com.sgp.restapi.controller;
 
 import java.util.List;
@@ -5,12 +6,12 @@ import java.util.List;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import com.sgp.restapi.dto.TarefaResponseDTO;
 import com.sgp.restapi.model.Tarefa;
 import com.sgp.restapi.service.TarefaService;
 
-
 @RestController
-@RequestMapping("/api/tarefas") 
+@RequestMapping("/api/tarefas")
 public class TarefaController {
 
     private final TarefaService tarefaService;
@@ -21,20 +22,25 @@ public class TarefaController {
 
     // Cadastrar tarefa
     @PostMapping
-    public ResponseEntity<Tarefa> criar(@RequestBody Tarefa tarefa) {
-        Tarefa savedTarefa = tarefaService.salvar(tarefa);
+    public ResponseEntity<TarefaResponseDTO> criar(
+            @RequestBody Tarefa tarefa) {
+
+        TarefaResponseDTO savedTarefa = tarefaService.salvar(tarefa);
+
         return ResponseEntity.status(201).body(savedTarefa);
     }
 
     // Listar todas as tarefas
     @GetMapping
-    public List<Tarefa> listarTodos() {
+    public List<TarefaResponseDTO> listarTodos() {
         return tarefaService.listarTodos();
     }
 
     // Buscar tarefa por ID
     @GetMapping("/{id}")
-    public ResponseEntity<Tarefa> buscarPorId(@PathVariable Long id) {
+    public ResponseEntity<TarefaResponseDTO> buscarPorId(
+            @PathVariable Long id) {
+
         return tarefaService.buscarPorId(id)
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
@@ -42,15 +48,11 @@ public class TarefaController {
 
     // Atualizar tarefa
     @PutMapping("/{id}")
-    public ResponseEntity<Tarefa> atualizar(
+    public ResponseEntity<TarefaResponseDTO> atualizar(
             @PathVariable Long id,
             @RequestBody Tarefa dados) {
 
-        Tarefa atualizado = tarefaService.atualizar(id, dados);
-
-        if (atualizado == null) {
-            return ResponseEntity.notFound().build();
-        }
+        TarefaResponseDTO atualizado = tarefaService.atualizar(id, dados);
 
         return ResponseEntity.ok(atualizado);
     }
@@ -58,12 +60,13 @@ public class TarefaController {
     // Excluir tarefa
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> excluir(@PathVariable Long id) {
+
         boolean deleted = tarefaService.excluir(id);
+
         if (deleted) {
             return ResponseEntity.noContent().build();
-        } else {
-            return ResponseEntity.notFound().build();
         }
+
+        return ResponseEntity.notFound().build();
     }
-    
 }

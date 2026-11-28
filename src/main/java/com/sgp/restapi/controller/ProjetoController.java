@@ -57,15 +57,20 @@ public class ProjetoController {
 
     // Excluir projeto
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> excluir(@PathVariable Long id) {
+    public ResponseEntity<String> excluir(@PathVariable Long id) {
 
         boolean excluido = projetoService.excluir(id);
 
         if (!excluido) {
-            return ResponseEntity.notFound().build();
+            if (projetoService.buscarPorId(id).isEmpty()) {
+                return ResponseEntity.notFound().build();
+            }
+
+            return ResponseEntity
+                    .status(409)
+                    .body("Não é possível excluir este projeto porque existem tarefas vinculadas a ele.");
         }
 
         return ResponseEntity.noContent().build();
     }
-    
 }

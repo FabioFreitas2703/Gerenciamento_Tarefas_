@@ -7,18 +7,18 @@ import com.sgp.restapi.model.Projeto;
 import com.sgp.restapi.model.Usuario;
 import com.sgp.restapi.model.Tarefa;
 
-import com.sgp.restapi.repository.ProjetoRepository;  
+import com.sgp.restapi.repository.ProjetoRepository;
 import com.sgp.restapi.repository.UsuarioRepository;
 import com.sgp.restapi.repository.TarefaRepository;
 import org.springframework.stereotype.Service;
 import jakarta.persistence.EntityNotFoundException;
+import java.util.stream.Collectors;
+import org.springframework.transaction.annotation.Transactional;
+import com.sgp.restapi.dto.TarefaResponseDTO;
 
-
-  
-
-@Service 
+@Service
 public class TarefaService {
-    
+
     private final TarefaRepository tarefaRepository;
     private final ProjetoRepository projetoRepository;
     private final UsuarioRepository usuarioRepository;
@@ -31,73 +31,117 @@ public class TarefaService {
         this.usuarioRepository = usuarioRepository;
     }
 
-    public Tarefa salvar(Tarefa tarefa) {
+    @Transactional
+    public TarefaResponseDTO salvar(Tarefa tarefa) {
         tarefa.setId(null);
 
         if (tarefa.getProjeto() == null || tarefa.getProjeto().getId() == null) {
-            throw new IllegalArgumentException("O Projeto é obrigatorio");
+            throw new IllegalArgumentException("O Projeto é obrigatório");
         }
 
         Projeto projeto = projetoRepository.findById(tarefa.getProjeto().getId())
-                .orElseThrow(() -> new EntityNotFoundException("Projeto não encontrado " ));
+                .orElseThrow(() -> new EntityNotFoundException("Projeto não encontrado"));
+
         tarefa.setProjeto(projeto);
 
         if (tarefa.getUsuarioResponsavel() != null) {
-            Usuario usuario = usuarioRepository.findById(tarefa.getUsuarioResponsavel().getId())
-                    .orElseThrow(() -> new EntityNotFoundException("Usuário não encontrado " ));
+            Usuario usuario = usuarioRepository.findById(
+                    tarefa.getUsuarioResponsavel().getId())
+                    .orElseThrow(() -> new EntityNotFoundException("Usuário não encontrado"));
+
             tarefa.setUsuarioResponsavel(usuario);
         }
-        return tarefaRepository.save(tarefa);
+
+        Tarefa tarefaSalva = tarefaRepository.save(tarefa);
+
+        return converterParaDTO(tarefaSalva);
     }
 
-    public List<Tarefa> listarTodos() {
-        return tarefaRepository.findAll();
+    @Transactional(readOnly = true)
+    public List<TarefaResponseDTO> listarTodos() {
+        return tarefaRepository.findAll()
+                .stream()
+                .map(this::converterParaDTO)
+                .collect(Collectors.toList());
     }
 
-    public Optional<Tarefa> buscarPorId(Long id) {
-        return tarefaRepository.findById(id);
+    @Transactional(readOnly = true)
+    public Optional<TarefaResponseDTO> buscarPorId(Long id) {
+        return tarefaRepository.findById(id)
+                .map(this::converterParaDTO);
     }
 
-  public Tarefa atualizar(Long id, Tarefa dados) {
+    private TarefaResponseDTO converterParaDTO(Tarefa tarefa) {
 
-    return tarefaRepository.findById(id)
-            .map(tarefa -> {
+        Long projetoId = tarefa.getProjeto() != null
+                ? tarefa.getProjeto().getId()
+                : null;
 
-                if (dados.getProjeto() == null || dados.getProjeto().getId() == null) {
-                    throw new IllegalArgumentException("O projeto é obrigatório");
-                }
+        String projetoNome = tarefa.getProjeto() != null
+                ? tarefa.getProjeto().getNome()
+                : null;
 
-                Projeto projeto = projetoRepository.findById(dados.getProjeto().getId())
-                        .orElseThrow(() -> new EntityNotFoundException("Projeto não encontrado"));
+        Long usuarioId = tarefa.getUsuarioResponsavel() != null
+                ? tarefa.getUsuarioResponsavel().getId()
+                : null;
 
-                tarefa.setProjeto(projeto);
+        String usuarioNome = tarefa.getUsuarioResponsavel() != null
+                ? tarefa.getUsuarioResponsavel().getNome()
+                : null;
 
-                if (dados.getUsuarioResponsavel() != null) {
+        return new TarefaResponseDTO(
+                tarefa.getId(),
+                tarefa.getTitulo(),
+                tarefa.getDescricao(),
+                tarefa.getDataCriacao(),
+                tarefa.getDataPrazo(),
+                tarefa.getDataConclusao(),
+                tarefa.getStatus(),
+                tarefa.getPrioridade(),
+                projetoId,
+                projetoNome,
+                usuarioId,
+                usuarioNome);
+    }
 
-                    Usuario usuario = usuarioRepository.findById(
-                            dados.getUsuarioResponsavel().getId())
-                            .orElseThrow(() -> new EntityNotFoundException("Usuário não encontrado"));
+    @Transactional
+public TarefaResponseDTO atualizar(Long id, Tarefa dados) {
 
-                    tarefa.setUsuarioResponsavel(usuario);
-
-                } else {
-                    tarefa.setUsuarioResponsavel(null);
-                }
-
-                tarefa.setTitulo(dados.getTitulo());
-                tarefa.setDescricao(dados.getDescricao());
-                tarefa.setDataPrazo(dados.getDataPrazo());
-                tarefa.setDataConclusao(dados.getDataConclusao());
-                tarefa.setStatus(dados.getStatus());
-                tarefa.setPrioridade(dados.getPrioridade());
-
-                return tarefaRepository.save(tarefa);
-            })
+    Tarefa tarefa = tarefaRepository.findById(id)
             .orElseThrow(() -> new EntityNotFoundException(
                     "Tarefa não encontrada com o ID: " + id));
+
+    if (dados.getProjeto() == null || dados.getProjeto().getId() == null) {
+        throw new IllegalArgumentException("O projeto é obrigatório");
     }
-    
-    
+
+    Projeto projeto = projetoRepository.findById(dados.getProjeto().getId())
+            .orElseThrow(() -> new EntityNotFoundException("Projeto não encontrado"));
+
+    tarefa.setProjeto(projeto);
+
+    if (dados.getUsuarioResponsavel() != null) {
+        Usuario usuario = usuarioRepository.findById(
+                dados.getUsuarioResponsavel().getId())
+                .orElseThrow(() -> new EntityNotFoundException("Usuário não encontrado"));
+
+        tarefa.setUsuarioResponsavel(usuario);
+    } else {
+        tarefa.setUsuarioResponsavel(null);
+    }
+
+    tarefa.setTitulo(dados.getTitulo());
+    tarefa.setDescricao(dados.getDescricao());
+    tarefa.setDataPrazo(dados.getDataPrazo());
+    tarefa.setDataConclusao(dados.getDataConclusao());
+    tarefa.setStatus(dados.getStatus());
+    tarefa.setPrioridade(dados.getPrioridade());
+
+    Tarefa tarefaAtualizada = tarefaRepository.save(tarefa);
+
+    return converterParaDTO(tarefaAtualizada);
+}
+
     public boolean excluir(Long id) {
         return tarefaRepository.findById(id)
                 .map(tarefa -> {
@@ -106,5 +150,5 @@ public class TarefaService {
                 })
                 .orElse(false);
     }
-  
+
 }
