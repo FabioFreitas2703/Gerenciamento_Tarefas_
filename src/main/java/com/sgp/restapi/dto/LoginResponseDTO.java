@@ -13,4 +13,5 @@ public class LoginResponseDTO {
     private String nome;
     private String email;
     private String status;
+    private String perfil;
 }

@@ -20,7 +20,7 @@ public class UsuarioRequestDTO {
     @Size(max = 150, message = "O email deve ter no máximo 150 caracteres")
     private String email;
 
-    @Pattern(regexp = "^$|^.{6,}$", message = "A senha deve ter no mínimo 6 caracteres")
+    @Pattern(regexp = "^$|^.{8,}$", message = "A senha deve ter no mínimo 8 caracteres")
     private String senha;
 
     @PastOrPresent(message = "A data de nascimento não pode ser futura")
@@ -37,7 +37,7 @@ public class UsuarioRequestDTO {
         this.senha = senha;
         this.dataNascimento = dataNascimento;
     }
-
+// EU VOU USAR AGORAAAA
     public String getNome() {
         return nome;
     }

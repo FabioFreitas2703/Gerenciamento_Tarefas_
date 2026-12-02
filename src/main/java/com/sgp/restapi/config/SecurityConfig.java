@@ -20,103 +20,98 @@ import com.sgp.restapi.filter.JwtAuthenticationFilter;
 @EnableWebSecurity
 public class SecurityConfig {
 
-    
-    private final JwtAuthenticationFilter jwtAuthenticationFilter;
+        private final JwtAuthenticationFilter jwtAuthenticationFilter;
 
-    public SecurityConfig(JwtAuthenticationFilter jwtAuthenticationFilter) {
-        this.jwtAuthenticationFilter = jwtAuthenticationFilter;
-    }
+        public SecurityConfig(JwtAuthenticationFilter jwtAuthenticationFilter) {
+                this.jwtAuthenticationFilter = jwtAuthenticationFilter;
+        }
 
-    @Bean
-public CorsConfigurationSource corsConfigurationSource() {
+        @Bean
+        public CorsConfigurationSource corsConfigurationSource() {
 
-    CorsConfiguration configuration = new CorsConfiguration();
+                CorsConfiguration configuration = new CorsConfiguration();
 
-    configuration.setAllowedOrigins(
-        List.of("http://localhost:5173")
-    );
+                configuration.setAllowedOrigins(
+                                List.of("http://localhost:5173"));
 
-    configuration.setAllowedMethods(
-        List.of("GET", "POST", "PUT", "DELETE", "OPTIONS")
-    );
+                configuration.setAllowedMethods(
+                                List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
 
-    configuration.setAllowedHeaders(
-        List.of("*")
-    );
+                configuration.setAllowedHeaders(
+                                List.of("*"));
 
-    UrlBasedCorsConfigurationSource source =
-        new UrlBasedCorsConfigurationSource();
+                UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
 
-    source.registerCorsConfiguration("/**", configuration);
+                source.registerCorsConfiguration("/**", configuration);
 
-    return source;
-}
+                return source;
+        }
 
-    @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+        @Bean
+        public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
 
-        http
+                http
 
-            .csrf(csrf -> csrf.disable())
-            .cors(cors -> cors.configurationSource(corsConfigurationSource()))
+                                .csrf(csrf -> csrf.disable())
+                                .cors(cors -> cors.configurationSource(corsConfigurationSource()))
 
-            .headers(headers ->
-                headers.frameOptions(frame -> frame.sameOrigin())
-            )
+                                .headers(headers -> headers.frameOptions(frame -> frame.sameOrigin()))
 
-            .httpBasic(basic -> basic.disable())
-            .formLogin(form -> form.disable())
+                                .httpBasic(basic -> basic.disable())
+                                .formLogin(form -> form.disable())
 
-            .authorizeHttpRequests(auth -> auth
+                                .authorizeHttpRequests(auth -> auth
+                                                .requestMatchers("/swagger-ui/**", "/swagger-ui.html",
+                                                                "/v3/api-docs/**")
+                                                .permitAll()
+                                                .requestMatchers("/h2-console/**").permitAll()
 
-                .requestMatchers(
-                    "/swagger-ui/**",
-                    "/swagger-ui.html",
-                    "/v3/api-docs/**"
-                ).permitAll()
+                                                // Login público
+                                                .requestMatchers(HttpMethod.POST, "/api/auth/login").permitAll()
 
-                .requestMatchers("/h2-console/**").permitAll()
+                                                // Cadastro público de usuários
+                                                .requestMatchers(HttpMethod.POST, "/api/auth/registro").permitAll()
 
-                .requestMatchers(HttpMethod.POST, "/api/usuarios").permitAll()
+                                                // Cadastro de usuários somente para ADMIN
+                                                .requestMatchers(HttpMethod.POST, "/api/usuarios").hasRole("ADMIN")
 
-                .requestMatchers(HttpMethod.POST, "/api/auth/login").permitAll()
+                                                // Edição de usuários somente para ADMIN
+                                                .requestMatchers(HttpMethod.PUT, "/api/usuarios/**").hasRole("ADMIN")
 
-                .anyRequest().authenticated()
-            )
+                                                // Exclusão de usuários somente para ADMIN
+                                                .requestMatchers(HttpMethod.DELETE, "/api/usuarios/**").hasRole("ADMIN")
 
-            // Tratamento de erros de autenticação e autorização
-            .exceptionHandling(exception -> exception
+                                                // Demais endpoints exigem autenticação
+                                                .anyRequest().authenticated())
 
-                .authenticationEntryPoint((request, response, ex) -> {
-                    response.setStatus(401);
-                    response.setContentType("application/json");
-                    response.setCharacterEncoding("UTF-8");
+                                                // Tratamento de erros de autenticação e autorização
+                                                .exceptionHandling(exception -> exception
 
-                    response.getWriter().write(
-                        "{\"error\":\"Autenticação necessária. Informe um token JWT válido.\"}"
-                    );
-                })
+                                                .authenticationEntryPoint((request, response, ex) -> {
+                                                        response.setStatus(401);
+                                                        response.setContentType("application/json");
+                                                        response.setCharacterEncoding("UTF-8");
 
-                .accessDeniedHandler((request, response, ex) -> {
-                    response.setStatus(403);
-                    response.setContentType("application/json");
-                    response.setCharacterEncoding("UTF-8");
+                                                        response.getWriter().write(
+                                                                        "{\"error\":\"Autenticação necessária. Informe um token JWT válido.\"}");
+                                                })
 
-                    response.getWriter().write(
-                        "{\"error\":\"Você não tem permissão para acessar este recurso.\"}"
-                    );
-                })
-            )
+                                                .accessDeniedHandler((request, response, ex) -> {
+                                                        response.setStatus(403);
+                                                        response.setContentType("application/json");
+                                                        response.setCharacterEncoding("UTF-8");
 
-            .sessionManagement(session ->
-                session.sessionCreationPolicy(SessionCreationPolicy.STATELESS)
-            )
+                                                        response.getWriter().write(
+                                                                        "{\"error\":\"Você não tem permissão para acessar este recurso.\"}");
+                                                }))
 
-            .addFilterBefore(
-                jwtAuthenticationFilter,
-                UsernamePasswordAuthenticationFilter.class
-            );
+                                                .sessionManagement(session -> session
+                                                .sessionCreationPolicy(SessionCreationPolicy.STATELESS))
 
-        return http.build();
-    }
+                                                .addFilterBefore(
+                                                jwtAuthenticationFilter,
+                                                UsernamePasswordAuthenticationFilter.class);
+
+                return http.build();
+        }
 }

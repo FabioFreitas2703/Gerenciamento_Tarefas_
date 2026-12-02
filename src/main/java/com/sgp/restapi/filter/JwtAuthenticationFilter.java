@@ -19,6 +19,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import com.sgp.restapi.service.JwtService;
 import com.sgp.restapi.service.UsuarioService;
 import com.sgp.restapi.model.Usuario;
+import com.sgp.restapi.enums.EnumPerfilUsuario;
 
 @Component
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
@@ -64,17 +65,20 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
             if (usuario != null && usuario.getStatus().name().equals("ATIVO")) {
 
+                String perfil = usuario.getPerfil() == EnumPerfilUsuario.ADMIN
+                        ? "ROLE_ADMIN"
+                        : "ROLE_USER";
+
                 UserDetails userDetails = User
                         .withUsername(usuario.getEmail())
                         .password(usuario.getSenha())
-                        .authorities("ROLE_USER")
+                        .authorities(perfil)
                         .build();
 
-                UsernamePasswordAuthenticationToken authentication =
-                        new UsernamePasswordAuthenticationToken(
-                                userDetails,
-                                null,
-                                userDetails.getAuthorities());
+                UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(
+                        userDetails,
+                        null,
+                        userDetails.getAuthorities());
 
                 authentication.setDetails(
                         new WebAuthenticationDetailsSource()

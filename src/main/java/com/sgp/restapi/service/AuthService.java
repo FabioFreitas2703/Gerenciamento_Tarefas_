@@ -48,7 +48,20 @@ public class AuthService {
                 usuario.getId(),
                 usuario.getNome(),
                 usuario.getEmail(),
-                usuario.getStatus().name()
+                usuario.getStatus().name(),
+                usuario.getPerfil().name()
         );
     }
+
+
+    public Usuario registrar(Usuario usuario) {
+
+        // Todo cadastro público começa ativo
+        usuario.setStatus(EnumStatusUsuario.ATIVO);
+
+        // O UsuarioService define o perfil USUARIO
+        // e criptografa a senha com BCrypt
+        return usuarioService.salvar(usuario);
+    }
+
 }

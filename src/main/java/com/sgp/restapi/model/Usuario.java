@@ -16,13 +16,13 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;
-import lombok.NoArgsConstructor; 
+import lombok.NoArgsConstructor;
 import lombok.ToString;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
 
 import java.util.List;
-
+import com.sgp.restapi.enums.EnumPerfilUsuario;
 
 @Entity
 @Table(name = "usuario")
@@ -45,18 +45,21 @@ public class Usuario {
     @Column(nullable = false)
     private String senha;
 
-    @JsonFormat (pattern = "dd/MM/yyyy")
-    @Column (name = "data_nascimento")
+    @JsonFormat(pattern = "dd/MM/yyyy")
+    @Column(name = "data_nascimento")
     private LocalDate dataNascimento;
 
-
     @Enumerated(EnumType.STRING)
-    @Column (nullable = false,length = 20)
+    @Column(nullable = false, length = 20)
     private EnumStatusUsuario status = EnumStatusUsuario.ATIVO;
 
     @OneToMany(mappedBy = "usuarioResponsavel")
     @JsonIgnore
     @ToString.Exclude
     private List<Tarefa> tarefasResponsavel;
-    
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 20)
+    private EnumPerfilUsuario perfil = EnumPerfilUsuario.USUARIO;
+
 }

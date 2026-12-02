@@ -1,3 +1,4 @@
+
 package com.sgp.restapi.controller;
 
 import org.springframework.http.ResponseEntity;
@@ -7,6 +8,8 @@ import jakarta.validation.Valid;
 
 import com.sgp.restapi.dto.LoginRequestDTO;
 import com.sgp.restapi.dto.LoginResponseDTO;
+import com.sgp.restapi.dto.UsuarioRequestDTO;
+import com.sgp.restapi.model.Usuario;
 import com.sgp.restapi.service.AuthService;
 
 @RestController
@@ -24,5 +27,21 @@ public class AuthController {
             @Valid @RequestBody LoginRequestDTO dados) {
 
         return ResponseEntity.ok(authService.login(dados));
+    }
+
+    @PostMapping("/registro")
+    public ResponseEntity<String> registrar(
+            @Valid @RequestBody UsuarioRequestDTO dados) {
+
+        Usuario usuario = new Usuario();
+
+        usuario.setNome(dados.getNome());
+        usuario.setEmail(dados.getEmail());
+        usuario.setSenha(dados.getSenha());
+        usuario.setDataNascimento(dados.getDataNascimento());
+
+        authService.registrar(usuario);
+
+        return ResponseEntity.ok("Usuário cadastrado com sucesso!");
     }
 }

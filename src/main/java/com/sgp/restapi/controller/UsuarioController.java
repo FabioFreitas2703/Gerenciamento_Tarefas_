@@ -21,7 +21,8 @@ public class UsuarioController {
                 usuario.getNome(),
                 usuario.getEmail(),
                 usuario.getDataNascimento(),
-                usuario.getStatus());
+                usuario.getStatus(),
+                usuario.getPerfil());
     }
 
     private final UsuarioService usuarioService;
